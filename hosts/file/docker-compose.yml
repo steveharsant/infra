@@ -38,6 +38,43 @@ services:
         - 6767:6767
       restart: unless-stopped
 
+  crowdsec:
+    image: crowdsecurity/crowdsec:latest
+    container_name: crowdsec
+    environment:
+      - COLLECTIONS=crowdsecurity/nginx-proxy-manager LePresidente/emby
+      - BOUNCER_KEY_firewall=${CROWDSEC_BOUNCER_KEY}
+      - NTFY_URL=${NTFY_URL}
+      - TZ=${TIMEZONE}
+    volumes:
+      - ${DOCKER_PATH}/crowdsec/config:/etc/crowdsec
+      - ${DOCKER_PATH}/crowdsec/data:/var/lib/crowdsec/data
+      - ./crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ./crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
+      - ./crowdsec/notifications/ntfy.yaml:/etc/crowdsec/notifications/ntfy.yaml:ro
+      - ./crowdsec/parsers/tailscale-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/tailscale-whitelist.yaml:ro
+      - ${DOCKER_PATH}/npm/data/logs:/var/log/npm:ro
+      - ${DOCKER_PATH}/emby/logs:/var/log/emby:ro
+    ports:
+      - 127.0.0.1:8080:8080 # LAPI, for the host firewall bouncer only
+    restart: unless-stopped
+
+  diun:
+    image: crazymax/diun:latest
+    container_name: diun
+    command: serve
+    environment:
+      - TZ=${TIMEZONE}
+      - DIUN_WATCH_SCHEDULE=0 */6 * * *
+      - DIUN_PROVIDERS_DOCKER=true
+      - DIUN_PROVIDERS_DOCKER_WATCHBYDEFAULT=true
+      - DIUN_NOTIF_NTFY_ENDPOINT=${NTFY_ENDPOINT}
+      - DIUN_NOTIF_NTFY_TOPIC=${NTFY_TOPIC}
+    volumes:
+      - ${DOCKER_PATH}/diun:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+
   emby:
     image: lscr.io/linuxserver/emby:latest
     container_name: emby

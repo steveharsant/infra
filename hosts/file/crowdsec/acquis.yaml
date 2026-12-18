@@ -1,0 +1,11 @@
+# Nginx Proxy Manager access and error logs for every proxy host.
+filenames:
+  - /var/log/npm/*.log
+labels:
+  type: nginx-proxy-manager
+---
+# Emby server log. Detects failed logins to Emby.
+filenames:
+  - /var/log/emby/embyserver.txt
+labels:
+  type: emby

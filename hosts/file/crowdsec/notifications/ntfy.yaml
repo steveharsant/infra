@@ -1,0 +1,15 @@
+# Sends a message to ntfy for each ban decision.
+type: http
+name: ntfy
+log_level: info
+format: |
+  {{range . -}}
+  {{range .Decisions -}}
+  {{.Value}} banned for {{.Duration}} ({{.Scenario}})
+  {{end -}}
+  {{end -}}
+url: ${NTFY_URL}
+method: POST
+headers:
+  Title: CrowdSec ban on file
+  Tags: shield
