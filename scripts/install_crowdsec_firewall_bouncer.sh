@@ -40,6 +40,24 @@ if ! grep -q '^  - DOCKER-USER' "$config"; then
   exit 1
 fi
 
+# At boot, start the bouncer only after Docker has created the DOCKER-USER
+# chain and the crowdsec container's LAPI answers. The two waits run before
+# the package's own config test, so ExecStartPre is reset and re-added.
+mkdir -p /etc/systemd/system/crowdsec-firewall-bouncer.service.d
+cat > /etc/systemd/system/crowdsec-firewall-bouncer.service.d/10-wait-for-docker.conf <<'EOF'
+[Unit]
+After=docker.service
+Wants=docker.service
+
+[Service]
+ExecStartPre=
+ExecStartPre=/bin/sh -c 'until /usr/sbin/iptables -n -L DOCKER-USER >/dev/null 2>&1; do sleep 2; done'
+ExecStartPre=/bin/sh -c 'until /usr/bin/curl -fs -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done'
+ExecStartPre=/usr/bin/crowdsec-firewall-bouncer -c /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml -t
+TimeoutStartSec=300
+EOF
+
+systemctl daemon-reload
 systemctl enable crowdsec-firewall-bouncer
 systemctl restart crowdsec-firewall-bouncer
 systemctl --no-pager status crowdsec-firewall-bouncer
