@@ -49,10 +49,10 @@ services:
     volumes:
       - ${DOCKER_PATH}/crowdsec/config:/etc/crowdsec
       - ${DOCKER_PATH}/crowdsec/data:/var/lib/crowdsec/data
-      - ./crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
-      - ./crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
-      - ./crowdsec/notifications/ntfy.yaml:/etc/crowdsec/notifications/ntfy.yaml:ro
-      - ./crowdsec/parsers/tailscale-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/tailscale-whitelist.yaml:ro
+      - ${DOCKER_PATH}/crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ${DOCKER_PATH}/crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
+      - ${DOCKER_PATH}/crowdsec/notifications/ntfy.yaml:/etc/crowdsec/notifications/ntfy.yaml:ro
+      - ${DOCKER_PATH}/crowdsec/parsers/tailscale-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/tailscale-whitelist.yaml:ro
       - ${DOCKER_PATH}/npm/data/logs:/var/log/npm:ro
       - ${DOCKER_PATH}/emby/logs:/var/log/emby:ro
     ports:
