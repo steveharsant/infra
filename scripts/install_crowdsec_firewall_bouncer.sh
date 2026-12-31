@@ -25,8 +25,14 @@ if [[ $EUID -ne 0 ]]; then
   exit 1
 fi
 
-# Adds the official CrowdSec apt repository.
-curl -fsSL https://install.crowdsec.net | sh
+# Adds the official CrowdSec apt repository, unless it is already set up.
+# On hosts where the installer cannot install gpg (for example Debian 11 after
+# its security archive was frozen), add the repository by hand first.
+if [[ ! -f /etc/apt/sources.list.d/crowdsec_crowdsec.list ]]; then
+  curl -fsSL https://install.crowdsec.net | sh
+fi
+apt-get update -o Dir::Etc::sourcelist=sources.list.d/crowdsec_crowdsec.list \
+  -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0
 apt-get install -y crowdsec-firewall-bouncer-iptables
 
 sed -i \
