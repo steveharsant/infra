@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Installs the CrowdSec firewall bouncer on the Docker host and connects it to
-# the crowdsec container's LAPI on 127.0.0.1:8080.
+# the crowdsec container's LAPI on 127.0.0.1:8085.
 #
 # The bouncer adds its rules to the DOCKER-USER chain as well as INPUT.
 # Docker-published ports skip the INPUT chain, so without DOCKER-USER the
@@ -30,7 +30,7 @@ curl -fsSL https://install.crowdsec.net | sh
 apt-get install -y crowdsec-firewall-bouncer-iptables
 
 sed -i \
-  -e "s|^api_url:.*|api_url: http://127.0.0.1:8080/|" \
+  -e "s|^api_url:.*|api_url: http://127.0.0.1:8085/|" \
   -e "s|^api_key:.*|api_key: ${api_key}|" \
   -e "s|^#\? *- DOCKER-USER|  - DOCKER-USER|" \
   "$config"
@@ -52,7 +52,7 @@ Wants=docker.service
 [Service]
 ExecStartPre=
 ExecStartPre=/bin/sh -c 'until /usr/sbin/iptables -n -L DOCKER-USER >/dev/null 2>&1; do sleep 2; done'
-ExecStartPre=/bin/sh -c 'until /usr/bin/curl -fs -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done'
+ExecStartPre=/bin/sh -c 'until /usr/bin/curl -fs -o /dev/null http://127.0.0.1:8085/health; do sleep 2; done'
 ExecStartPre=/usr/bin/crowdsec-firewall-bouncer -c /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml -t
 TimeoutStartSec=300
 EOF

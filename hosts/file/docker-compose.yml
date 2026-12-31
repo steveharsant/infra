@@ -56,7 +56,7 @@ services:
       - ${DOCKER_PATH}/npm/data/logs:/var/log/npm:ro
       - ${DOCKER_PATH}/emby/logs:/var/log/emby:ro
     ports:
-      - 127.0.0.1:8080:8080 # LAPI, for the host firewall bouncer only
+      - 127.0.0.1:8085:8080 # LAPI, for the host firewall bouncer only (8080 is scrutiny)
     restart: unless-stopped
 
   emby:
