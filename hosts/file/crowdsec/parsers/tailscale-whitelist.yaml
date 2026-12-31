@@ -1,0 +1,8 @@
+# Never ban Tailscale addresses. The default whitelist covers only
+# private LAN ranges, not the Tailscale CGNAT range.
+name: local/tailscale-whitelist
+description: "Whitelist Tailscale addresses"
+whitelist:
+  reason: "Tailscale network"
+  cidr:
+    - "100.64.0.0/10"
